@@ -27,7 +27,12 @@ const LINE =
 //
 // The gate: /output/entry.txt must be UTF-8 text of 1 to 140
 // characters, not only white space, and a single line — no line
-// breaks. Fail loudly instead of writing an invalid entry.
+// breaks. It must also have no surrounding whitespace (a leading or
+// trailing space would be invisible padding that eats the character
+// budget and looks like a formatting slip in the entry) and must end
+// with a period, so the entry reads as one complete sentence rather
+// than a trailing fragment. Fail loudly instead of writing an
+// invalid entry.
 const MAX_CHARS = 140;
 if (LINE.length < 1 || LINE.length > MAX_CHARS || LINE.trim().length === 0) {
   throw new Error(
@@ -39,6 +44,12 @@ if (/https?:\/\/|0x[0-9a-fA-F]{8,}/.test(LINE)) {
 }
 if (LINE.includes("\n")) {
   throw new Error("entry line fails the gate: must be a single line, no line breaks");
+}
+if (LINE !== LINE.trim()) {
+  throw new Error("entry line fails the gate: no leading or trailing whitespace allowed");
+}
+if (!LINE.endsWith(".")) {
+  throw new Error("entry line fails the gate: must end with a period");
 }
 
 mkdirSync("/output", { recursive: true });
